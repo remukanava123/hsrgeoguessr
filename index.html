@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astral Atlas · Star Rail location game</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<svg hidden>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+<symbol id="i-expand" viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+</svg>
+<main id="home" hidden>
+<div id="sheet"><img id="cover" alt=""><i></i></div>
+<div id="intro">
+<h1>Astral Atlas</h1>
+<p>Guess where in Star Rail a screenshot was taken, then pin it on the map</p>
+<div class="actions"><button class="primary" id="begin">Add screenshots</button><button class="friends">Play with friends</button><button class="help">How to play</button></div>
+<p id="extent"></p>
+</div>
+</main>
+<div id="game" hidden>
+<div id="sky"><img id="scene" draggable="false" alt="Where was this taken?"></div>
+<header>
+<div class="plate"><strong>Astral Atlas</strong><ol id="stops" aria-hidden="true"></ol><span id="round"></span><span><b id="score"></b> pts</span></div>
+<div class="plate"><button class="friends">Friends</button><button id="leave" hidden>Leave lobby</button><select id="level" aria-label="Difficulty"></select><button id="library">Locations</button><button class="help">Help</button></div>
+</header>
+<nav class="plate"><button id="plus" aria-label="Zoom in"><svg><use href="#i-plus"/></svg></button><button id="minus" aria-label="Zoom out"><svg><use href="#i-minus"/></svg></button><button id="reset" aria-label="Fit entire image"><svg><use href="#i-fit"/></svg></button></nav>
+<section id="panel" aria-label="Your guess">
+<div class="row"><div id="area" class="picker"></div><button id="expand" aria-label="Toggle large map"><svg><use href="#i-expand"/></svg></button><button id="fold" aria-label="Toggle map"><svg><use href="#i-down"/></svg></button></div>
+<div id="body">
+<div id="board" class="map"></div>
+<div id="result" aria-live="polite"></div>
+<button id="force" hidden>Reveal now</button>
+<button id="submit" class="primary" disabled>Place a pin to guess</button>
+</div></section>
+</div>
+<dialog id="modal"><form method="dialog" class="row"><h2>How to play</h2><button aria-label="Close"><svg><use href="#i-close"/></svg></button></form>
+<p>Work out where the camera was standing. Scroll to zoom the screenshot and drag to look around it.</p>
+<p>Choose the world, area and floor, click the map to place your pin, then lock it in. The map zooms and drags the same way. With the map focused, arrow keys move the pin.</p>
+<p>A game is up to 5 random locations, worth up to 5,000 points each. The further away your pin, the fewer you get. The wrong area or floor scores zero.</p>
+<p>Add your own screenshots under Locations, and sort them into easy, medium and hard. Pick a difficulty at the top to play only those.</p>
+<p>To play together, press Friends and create a lobby, then send the invite link. Everyone guesses the same screenshot, and the host moves on to the next round.</p></dialog>
+<dialog id="lobby" aria-label="Play with friends">
+<div class="row"><h2>Play with friends</h2><button id="quit" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+<form id="enter"><label>Your name<input id="name" maxlength="20" autocomplete="nickname" required></label>
+<button class="primary" id="create" value="create">Create lobby</button>
+<div class="row"><input id="code" aria-label="Room code" placeholder="Room code" maxlength="5" autocomplete="off"><button value="join">Join</button></div></form>
+<div id="waiting" hidden><p>Room code <b id="roomcode"></b></p><button id="copy">Copy invite link</button><ul id="players"></ul>
+<select id="roomlevel" aria-label="Difficulty"></select><button class="primary" id="go">Start game</button></div>
+<p id="status" role="status"></p></dialog>
+<dialog id="editor" aria-label="Locations">
+<div id="tools">
+<div class="row"><h2>Locations</h2><button id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+<button class="primary" id="add">Add images</button><input hidden type="file" id="shot" accept="image/*" multiple>
+<div id="active" hidden><img id="preview" alt="Selected screenshot"><div id="levels" role="group" aria-label="Difficulty"></div><div class="actions"><button id="save" class="primary" disabled>Save marker</button><button id="remove"></button></div></div>
+<p id="message" role="status"></p>
+<div id="shots"></div>
+<p id="count"></p>
+<div id="safe"><p id="safety" role="status"></p><button id="auto"></button></div>
+<div class="actions"><button id="play">Play</button><button id="backup">Export</button><button id="restore">Import</button><input hidden type="file" id="json" accept=".json"></div>
+</div>
+<div id="place"><div id="where" class="picker"></div><div id="picker" class="map"></div></div>
+</dialog>
+<script src="maps.js"></script><script src="map.js"></script><script src="app.js"></script><script src="library.js"></script><script src="rooms.js"></script></body></html>
