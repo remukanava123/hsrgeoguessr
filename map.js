@@ -38,6 +38,27 @@ function mapPicker(el,onchange){
   return api
 }
 
+// Calls zoom(factor, x, y, dx, dy) while two fingers move on el: x and y are the point between them.
+// Call before setting el's own pointer handlers. The returned function says whether a pinch is on.
+function pinch(el,zoom){
+  const fingers=new Map()
+  const measure=()=>{
+    const [a,b]=[...fingers.values()]
+    return {d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2,y:(a.y+b.y)/2}
+  }
+  el.addEventListener('pointerdown',e=>fingers.set(e.pointerId,{x:e.clientX,y:e.clientY}))
+  el.addEventListener('pointermove',e=>{
+    if(!fingers.has(e.pointerId))return
+    const before=fingers.size===2&&measure()
+    fingers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(!before||!before.d)return
+    const now=measure()
+    zoom(now.d/before.d,now.x,now.y,now.x-before.x,now.y-before.y)
+  })
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>fingers.delete(e.pointerId))
+  return ()=>fingers.size>1
+}
+
 // Zoomable map. onpick gets x and y from 0 to 1, measured from the top left of the image.
 function mapView(el,onpick){
   const img=new Image(), note=document.createElement('p')
@@ -121,8 +142,15 @@ function mapView(el,onpick){
     const box=el.getBoundingClientRect()
     zoomAt(e.deltaY<0?1.2:1/1.2,e.clientX-box.left,e.clientY-box.top)
   }
+  const pinching=pinch(el,(f,x,y,dx,dy)=>{
+    const box=el.getBoundingClientRect()
+    left+=dx;top+=dy
+    zoomAt(f,x-box.left,y-box.top)
+  })
   el.onpointerdown=e=>{
     if(e.button)return
+    // A second finger starts a pinch, which must not drag or drop a pin.
+    if(pinching())return drag=null
     el.setPointerCapture(e.pointerId)
     drag={x:e.clientX,y:e.clientY,left,top,moved:false}
   }

@@ -151,7 +151,15 @@ $('plus').onclick=()=>scale(1.3)
 $('minus').onclick=()=>scale(1/1.3)
 $('reset').onclick=()=>reset($('scene').style.objectFit!=='contain')
 $('sky').onwheel=e=>scale(e.deltaY<0?1.12:1/1.12)
+const pinching=pinch($('sky'),(f,px,py,dx,dy)=>{
+  const to=Math.max(1,Math.min(5,zoom*f)), mx=px-innerWidth/2, my=py-innerHeight/2
+  x=mx-(mx-x)*to/zoom+dx
+  y=my-(my-y)*to/zoom+dy
+  zoom=to
+  transform()
+})
 $('sky').onpointerdown=e=>{
+  if(pinching())return drag=null
   $('sky').setPointerCapture(e.pointerId)
   drag=[e.clientX-x,e.clientY-y]
 }
